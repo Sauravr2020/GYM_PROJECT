@@ -27,7 +27,10 @@ function ProgressStatus() {
     notes: "",
   });
 
-  const [savedPerformances, setSavedPerformances] = useState([]);
+  const [savedPerformances, setSavedPerformances] = useState(() => {
+    const saved = localStorage.getItem("performanceStats");
+    return saved ? JSON.parse(saved) : [];
+  });
   const [editingIndex, setEditingIndex] = useState(null);
 
   const exercises = [
@@ -45,32 +48,15 @@ function ProgressStatus() {
     "Shoulder Press",
   ];
 
-  // Load saved performances from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem("performanceStats");
-    if (saved) {
-      setSavedPerformances(JSON.parse(saved));
-    }
-  }, []);
-
   // Save performances to localStorage
   useEffect(() => {
     if (savedPerformances.length > 0) {
       localStorage.setItem(
         "performanceStats",
-        JSON.stringify(savedPerformances)
+        JSON.stringify(savedPerformances),
       );
     }
   }, [savedPerformances]);
-
-  // Update performance date when selectedDate changes
-  useEffect(() => {
-    const formattedDate = selectedDate.toISOString().split("T")[0];
-    setPerformance({
-      ...performance,
-      date: formattedDate,
-    });
-  }, [selectedDate]);
 
   // Handle click outside for exercise dropdown
   useEffect(() => {
@@ -329,16 +315,27 @@ function ProgressStatus() {
               <div className="space-y-4">
                 {/* Date */}
                 <div>
-                  <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="performance-date"
+                    className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     <FaCalendarAlt className="inline mr-2 text-orange-500" />
                     Date
                   </label>
                   <div className="relative">
                     <DatePicker
+                      id="performance-date"
                       selected={selectedDate}
-                      onChange={(date) => setSelectedDate(date)}
+                      onChange={(date) => {
+                        setSelectedDate(date);
+                        setPerformance((prev) => ({
+                          ...prev,
+                          date: date.toISOString().split("T")[0],
+                        }));
+                      }}
                       dateFormat="dd/MM/yyyy"
                       className="w-full px-4 py-2 pr-10 border border-gray-200 dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500 text-sm sm:text-base cursor-pointer"
+                      ariaLabelledBy="performance-date"
                       wrapperClassName="w-full"
                       calendarClassName="shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg"
                       popperClassName="react-datepicker-popper"
@@ -373,7 +370,10 @@ function ProgressStatus() {
 
                 {/* Exercise */}
                 <div>
-                  <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    id="exercise-label"
+                    className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     <FaDumbbell className="inline mr-2 text-blue-500" />
                     Exercise
                   </label>
@@ -383,13 +383,16 @@ function ProgressStatus() {
                       onClick={() =>
                         setIsExerciseDropdownOpen(!isExerciseDropdownOpen)
                       }
+                      aria-labelledby="exercise-label"
+                      aria-haspopup="listbox"
+                      aria-expanded={isExerciseDropdownOpen}
                       className="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500 text-left flex justify-between items-center hover:border-orange-300 dark:hover:border-orange-600 transition-all text-sm sm:text-base"
                     >
                       <span
                         className={
                           selectedExercise
                             ? "text-gray-900 dark:text-white"
-                            : "text-gray-400 dark:text-gray-500"
+                            : "text-gray-600 dark:text-gray-400"
                         }
                       >
                         {selectedExercise || "Select Exercise"}
@@ -401,11 +404,17 @@ function ProgressStatus() {
                       />
                     </button>
                     {isExerciseDropdownOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg z-[9999] max-h-60 overflow-y-auto">
+                      <div
+                        role="listbox"
+                        aria-labelledby="exercise-label"
+                        className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg z-[9999] max-h-60 overflow-y-auto"
+                      >
                         {exercises.map((exercise) => (
                           <button
                             key={exercise}
                             type="button"
+                            role="option"
+                            aria-selected={selectedExercise === exercise}
                             onClick={() => {
                               setSelectedExercise(exercise);
                               setPerformance({
@@ -431,11 +440,15 @@ function ProgressStatus() {
                 {/* Weight, Reps, Sets */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="performance-weight"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <MdFitnessCenter className="inline mr-2 text-red-500" />
                       Weight (kg)
                     </label>
                     <input
+                      id="performance-weight"
                       type="number"
                       name="weight"
                       value={performance.weight}
@@ -446,10 +459,14 @@ function ProgressStatus() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="performance-reps"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       Reps
                     </label>
                     <input
+                      id="performance-reps"
                       type="number"
                       name="reps"
                       value={performance.reps}
@@ -459,10 +476,14 @@ function ProgressStatus() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="performance-sets"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       Sets
                     </label>
                     <input
+                      id="performance-sets"
                       type="number"
                       name="sets"
                       value={performance.sets}
@@ -475,10 +496,14 @@ function ProgressStatus() {
 
                 {/* Notes */}
                 <div>
-                  <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="performance-notes"
+                    className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     Notes (Optional)
                   </label>
                   <textarea
+                    id="performance-notes"
                     name="notes"
                     value={performance.notes}
                     onChange={handleInputChange}
@@ -639,7 +664,7 @@ function ProgressStatus() {
                   {Object.entries(prs)
                     .sort(
                       (a, b) =>
-                        parseFloat(b[1].weight) - parseFloat(a[1].weight)
+                        parseFloat(b[1].weight) - parseFloat(a[1].weight),
                     )
                     .map(([exercise, pr]) => (
                       <div

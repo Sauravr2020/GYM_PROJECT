@@ -260,6 +260,15 @@ function Dashboard() {
             {/* AI ChatBot Card */}
             <div
               onClick={openChat}
+              role="button"
+              tabIndex={0}
+              aria-label="Open AI Fitness Assistant chat"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openChat();
+                }
+              }}
               className="bg-gradient-to-br from-orange-500 via-orange-600 to-red-500 rounded-xl border border-orange-300 dark:border-orange-600 p-6 mb-4 sm:mb-6 text-white cursor-pointer hover:scale-[1.02] transition-all duration-300 shadow-xl hover:shadow-2xl group relative overflow-hidden"
             >
               {/* Background decoration */}

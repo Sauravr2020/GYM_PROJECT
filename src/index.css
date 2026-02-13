@@ -17,6 +17,22 @@
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
   }
+
+  /* Optimize animations for performance */
+  @media (prefers-reduced-motion: no-preference) {
+    * {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* GPU acceleration for animations */
+  .animate-spin,
+  .animate-fadeIn,
+  .animate-slideIn,
+  .animate-float {
+    will-change: transform;
+    transform: translateZ(0);
+  }
 }
 
 @layer utilities {

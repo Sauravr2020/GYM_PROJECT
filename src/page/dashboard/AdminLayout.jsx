@@ -1,22 +1,42 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import ScrollToTop from "../../components/ScrollToTop";
 import AdminNavbar from "../../components/Navbar";
 import AdminSidebar from "../../components/Sidebar";
-import LandingPage from "../landingPage/LandingPage";
-import LoginPage from "../login/LoginPage";
-import CreateAccount from "../login/CreateAccount";
 
-import Dashboard from "./Dashboard";
-import BeginnerFullBody from "./WorkoutPlans/BeginnerFullBody/BeginnerFullBody";
-import PPL from "./WorkoutPlans/PPL/PPL";
-import FatLossHIIT from "./WorkoutPlans/FatLossHIIT/FatLossHIIT";
-import HighProteinDiet from "./NutritionGuides/HighProteinDiet/HighProteinDiet";
-import FatLossDiet from "./NutritionGuides/FatLossDiet/FatLossDiet";
-import BodyMetrics from "./ProgressTracking/BodyMetrics/BodyMetrics";
-import ProgressStatus from "./ProgressTracking/ProgressStatus/ProgressStatus";
-import Setting from "./setting/Setting";
-import HelpCenter from "./HelpCenter/HelpCenter";
+// Lazy load all page components for better code splitting
+const LandingPage = lazy(() => import("../landingPage/LandingPage"));
+const LoginPage = lazy(() => import("../login/LoginPage"));
+const CreateAccount = lazy(() => import("../login/CreateAccount"));
+const Dashboard = lazy(() => import("./Dashboard"));
+const BeginnerFullBody = lazy(
+  () => import("./WorkoutPlans/BeginnerFullBody/BeginnerFullBody"),
+);
+const PPL = lazy(() => import("./WorkoutPlans/PPL/PPL"));
+const FatLossHIIT = lazy(
+  () => import("./WorkoutPlans/FatLossHIIT/FatLossHIIT"),
+);
+const HighProteinDiet = lazy(
+  () => import("./NutritionGuides/HighProteinDiet/HighProteinDiet"),
+);
+const FatLossDiet = lazy(
+  () => import("./NutritionGuides/FatLossDiet/FatLossDiet"),
+);
+const BodyMetrics = lazy(
+  () => import("./ProgressTracking/BodyMetrics/BodyMetrics"),
+);
+const ProgressStatus = lazy(
+  () => import("./ProgressTracking/ProgressStatus/ProgressStatus"),
+);
+const Setting = lazy(() => import("./setting/Setting"));
+const HelpCenter = lazy(() => import("./HelpCenter/HelpCenter"));
+
+// Loading fallback component
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+  </div>
+);
 
 function AdminLayout() {
   const location = useLocation();
@@ -46,17 +66,29 @@ function AdminLayout() {
 
   // If on root path, show landing page
   if (location.pathname === "/") {
-    return <LandingPage />;
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <LandingPage />
+      </Suspense>
+    );
   }
 
   // If on login path, show login page
   if (location.pathname === "/login") {
-    return <LoginPage />;
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <LoginPage />
+      </Suspense>
+    );
   }
 
   // If on signup path, show create account page
   if (location.pathname === "/signup") {
-    return <CreateAccount />;
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <CreateAccount />
+      </Suspense>
+    );
   }
 
   return (
@@ -77,21 +109,26 @@ function AdminLayout() {
           <AdminSidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
           <main className="flex-1 lg:ml-64 pt-16 w-full">
             <ScrollToTop />
-            <Routes>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route
-                path="/beginner-full-body"
-                element={<BeginnerFullBody />}
-              />
-              <Route path="/ppl" element={<PPL />} />
-              <Route path="/fat-loss-hiit" element={<FatLossHIIT />} />
-              <Route path="/high-protein-diet" element={<HighProteinDiet />} />
-              <Route path="/fat-loss-diet" element={<FatLossDiet />} />
-              <Route path="/body-metrics" element={<BodyMetrics />} />
-              <Route path="/performance" element={<ProgressStatus />} />
-              <Route path="/settings" element={<Setting />} />
-              <Route path="/help" element={<HelpCenter />} />
-            </Routes>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route
+                  path="/beginner-full-body"
+                  element={<BeginnerFullBody />}
+                />
+                <Route path="/ppl" element={<PPL />} />
+                <Route path="/fat-loss-hiit" element={<FatLossHIIT />} />
+                <Route
+                  path="/high-protein-diet"
+                  element={<HighProteinDiet />}
+                />
+                <Route path="/fat-loss-diet" element={<FatLossDiet />} />
+                <Route path="/body-metrics" element={<BodyMetrics />} />
+                <Route path="/performance" element={<ProgressStatus />} />
+                <Route path="/settings" element={<Setting />} />
+                <Route path="/help" element={<HelpCenter />} />
+              </Routes>
+            </Suspense>
           </main>
         </div>
       </div>

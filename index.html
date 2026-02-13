@@ -1,16 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/src/assets/gym_logo.png" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Primary SEO meta tags -->
+    <meta
+      name="description"
+      content="FitLife is your smart gym companion for tracking workouts, monitoring progress, and following personalized nutrition plans to reach your fitness goals faster."
+    />
+    <meta
+      name="keywords"
+      content="FitLife, gym app, fitness dashboard, workout tracker, progress tracking, nutrition planner, gym management"
+    />
+    <meta name="author" content="FitLife" />
+
+    <!-- Canonical URL (update to your live domain) -->
+    <link rel="canonical" href="https://fitlife-gym.example.com/" />
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="FitLife - Smart Gym & Fitness Dashboard"
+    />
+    <meta
+      property="og:description"
+      content="Track workouts, monitor body metrics, and follow high‑protein or fat‑loss diet plans with the FitLife gym dashboard."
+    />
+    <meta property="og:url" content="https://fitlife-gym.example.com/" />
+    <meta
+      property="og:image"
+      content="https://fitlife-gym.example.com/og-image.png"
+    />
+
+    <!-- Twitter cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="FitLife - Smart Gym & Fitness Dashboard"
+    />
+    <meta
+      name="twitter:description"
+      content="AI‑assisted gym dashboard for tracking workouts, body metrics, and nutrition in one place."
+    />
+    <meta
+      name="twitter:image"
+      content="https://fitlife-gym.example.com/og-image.png"
+    />
+
+    <!-- PWA / browser color -->
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Performance: Resource hints for faster loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+
+    <!-- Preload critical assets -->
+    <!-- <link rel="modulepreload" href="/src/main.jsx" /> -->
+    <!-- Prefetch for faster subsequent loads -->
+    <link rel="prefetch" as="script" crossorigin />
+
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
     />
-    <title>FitLife</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
+    <title>FitLife - Smart Gym & Fitness Dashboard</title>
 
     <!-- Prevent dark mode flash -->
     <script>
@@ -23,6 +93,25 @@
         }
       })();
     </script>
+
+    <!-- Register Service Worker for better caching -->
+    <!-- Temporarily disabled for development -->
+    <!--
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("/sw.js")
+            .then((registration) => {
+              console.log("SW registered:", registration.scope);
+            })
+            .catch((error) => {
+              console.log("SW registration failed:", error);
+            });
+        });
+      }
+    </script>
+    -->
   </head>
   <body>
     <div id="root"></div>

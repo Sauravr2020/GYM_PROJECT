@@ -17,30 +17,38 @@ const Navbar = ({ isSidebarOpen, toggleSidebar }) => {
   const { darkMode, toggleDarkMode } = useDarkMode();
 
   useEffect(() => {
+    let ticking = false;
+
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScrollY = window.scrollY;
 
-      // Check if scrolled past 10px
-      setScrolled(currentScrollY > 10);
+          // Check if scrolled past 10px
+          setScrolled(currentScrollY > 10);
 
-      // Check scroll direction - only if we've scrolled past 10px
-      if (currentScrollY > 10) {
-        if (currentScrollY > lastScrollY.current) {
-          // Scrolling down
-          setIsScrollingDown(true);
-        } else if (currentScrollY < lastScrollY.current) {
-          // Scrolling up
-          setIsScrollingDown(false);
-        }
-      } else {
-        // At top (scrollY <= 10), no shadow, just border
-        setIsScrollingDown(false);
+          // Check scroll direction - only if we've scrolled past 10px
+          if (currentScrollY > 10) {
+            if (currentScrollY > lastScrollY.current) {
+              // Scrolling down
+              setIsScrollingDown(true);
+            } else if (currentScrollY < lastScrollY.current) {
+              // Scrolling up
+              setIsScrollingDown(false);
+            }
+          } else {
+            // At top (scrollY <= 10), no shadow, just border
+            setIsScrollingDown(false);
+          }
+
+          lastScrollY.current = currentScrollY;
+          ticking = false;
+        });
+        ticking = true;
       }
-
-      lastScrollY.current = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 

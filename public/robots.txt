@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Block common admin-only paths (adjust to your routes if needed)
+Disallow: /dashboard/admin
+
+# Point crawlers to your sitemap (update the domain when you deploy)
+Sitemap: https://fitlife-gym.example.com/sitemap.xml
+

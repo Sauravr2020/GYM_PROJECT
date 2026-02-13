@@ -313,7 +313,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         {/* Add animation styles */}
-        <style jsx>{`
+        <style>{`
           @keyframes slideDown {
             from {
               opacity: 0;

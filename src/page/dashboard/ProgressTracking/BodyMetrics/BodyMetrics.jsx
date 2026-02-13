@@ -29,16 +29,11 @@ function BodyMetrics() {
   });
 
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [savedMeasurements, setSavedMeasurements] = useState([]);
-  const [editingIndex, setEditingIndex] = useState(null);
-
-  // Load saved measurements from localStorage
-  useEffect(() => {
+  const [savedMeasurements, setSavedMeasurements] = useState(() => {
     const saved = localStorage.getItem("bodyMetrics");
-    if (saved) {
-      setSavedMeasurements(JSON.parse(saved));
-    }
-  }, []);
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [editingIndex, setEditingIndex] = useState(null);
 
   // Save measurements to localStorage
   useEffect(() => {
@@ -46,15 +41,6 @@ function BodyMetrics() {
       localStorage.setItem("bodyMetrics", JSON.stringify(savedMeasurements));
     }
   }, [savedMeasurements]);
-
-  // Update measurements date when selectedDate changes
-  useEffect(() => {
-    const formattedDate = selectedDate.toISOString().split("T")[0];
-    setMeasurements({
-      ...measurements,
-      date: formattedDate,
-    });
-  }, [selectedDate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -120,10 +106,10 @@ function BodyMetrics() {
   const getProgress = (field) => {
     if (savedMeasurements.length < 2) return null;
     const latest = parseFloat(
-      savedMeasurements[savedMeasurements.length - 1][field]
+      savedMeasurements[savedMeasurements.length - 1][field],
     );
     const previous = parseFloat(
-      savedMeasurements[savedMeasurements.length - 2][field]
+      savedMeasurements[savedMeasurements.length - 2][field],
     );
     if (isNaN(latest) || isNaN(previous)) return null;
     const diff = latest - previous;
@@ -154,7 +140,7 @@ function BodyMetrics() {
                 Last Updated:{" "}
                 {savedMeasurements.length > 0
                   ? formatDate(
-                      savedMeasurements[savedMeasurements.length - 1].date
+                      savedMeasurements[savedMeasurements.length - 1].date,
                     )
                   : "Never"}
               </span>
@@ -175,16 +161,27 @@ function BodyMetrics() {
               <div className="space-y-4">
                 {/* Date */}
                 <div>
-                  <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label
+                    htmlFor="body-metrics-date"
+                    className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                  >
                     <FaCalendarAlt className="inline mr-2 text-orange-500" />
                     Date
                   </label>
                   <div className="relative">
                     <DatePicker
+                      id="body-metrics-date"
                       selected={selectedDate}
-                      onChange={(date) => setSelectedDate(date)}
+                      onChange={(date) => {
+                        setSelectedDate(date);
+                        setMeasurements((prev) => ({
+                          ...prev,
+                          date: date.toISOString().split("T")[0],
+                        }));
+                      }}
                       dateFormat="dd/MM/yyyy"
                       className="w-full px-4 py-2 pr-10 border border-gray-200 dark:border-gray-700 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500 text-sm sm:text-base cursor-pointer"
+                      ariaLabelledBy="body-metrics-date"
                       wrapperClassName="w-full"
                       calendarClassName="shadow-lg border border-gray-200 dark:border-gray-700 rounded-lg"
                       popperClassName="react-datepicker-popper"
@@ -220,11 +217,15 @@ function BodyMetrics() {
                 {/* Weight and Body Fat */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-weight"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaWeight className="inline mr-2 text-orange-500" />
                       Weight (kg)
                     </label>
                     <input
+                      id="body-weight"
                       type="number"
                       name="weight"
                       value={measurements.weight}
@@ -235,11 +236,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-fat"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaChartLine className="inline mr-2 text-red-500" />
                       Body Fat (%)
                     </label>
                     <input
+                      id="body-fat"
                       type="number"
                       name="bodyFat"
                       value={measurements.bodyFat}
@@ -254,11 +259,15 @@ function BodyMetrics() {
                 {/* Chest, Waist, Hips */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-chest"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-blue-500" />
                       Chest (cm)
                     </label>
                     <input
+                      id="body-chest"
                       type="number"
                       name="chest"
                       value={measurements.chest}
@@ -269,11 +278,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-waist"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-red-500" />
                       Waist (cm)
                     </label>
                     <input
+                      id="body-waist"
                       type="number"
                       name="waist"
                       value={measurements.waist}
@@ -284,11 +297,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-hips"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-purple-500" />
                       Hips (cm)
                     </label>
                     <input
+                      id="body-hips"
                       type="number"
                       name="hips"
                       value={measurements.hips}
@@ -303,11 +320,15 @@ function BodyMetrics() {
                 {/* Arms */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-left-arm"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <MdFitnessCenter className="inline mr-2 text-green-500" />
                       Left Arm (cm)
                     </label>
                     <input
+                      id="body-left-arm"
                       type="number"
                       name="leftArm"
                       value={measurements.leftArm}
@@ -318,11 +339,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-right-arm"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <MdFitnessCenter className="inline mr-2 text-green-500" />
                       Right Arm (cm)
                     </label>
                     <input
+                      id="body-right-arm"
                       type="number"
                       name="rightArm"
                       value={measurements.rightArm}
@@ -337,11 +362,15 @@ function BodyMetrics() {
                 {/* Thighs */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-left-thigh"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-yellow-500" />
                       Left Thigh (cm)
                     </label>
                     <input
+                      id="body-left-thigh"
                       type="number"
                       name="leftThigh"
                       value={measurements.leftThigh}
@@ -352,11 +381,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-right-thigh"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-yellow-500" />
                       Right Thigh (cm)
                     </label>
                     <input
+                      id="body-right-thigh"
                       type="number"
                       name="rightThigh"
                       value={measurements.rightThigh}
@@ -371,11 +404,15 @@ function BodyMetrics() {
                 {/* Neck and Shoulders */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-neck"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-indigo-500" />
                       Neck (cm)
                     </label>
                     <input
+                      id="body-neck"
                       type="number"
                       name="neck"
                       value={measurements.neck}
@@ -386,11 +423,15 @@ function BodyMetrics() {
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5">
+                    <label
+                      htmlFor="body-shoulders"
+                      className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1.5"
+                    >
                       <FaRulerVertical className="inline mr-2 text-pink-500" />
                       Shoulders (cm)
                     </label>
                     <input
+                      id="body-shoulders"
                       type="number"
                       name="shoulders"
                       value={measurements.shoulders}

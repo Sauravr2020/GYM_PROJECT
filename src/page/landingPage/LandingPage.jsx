@@ -15,17 +15,24 @@ import {
 } from "react-icons/fa";
 import { MdFitnessCenter, MdTimer, MdTrendingUp } from "react-icons/md";
 import { BsLightningCharge } from "react-icons/bs";
-import gymLogo from "../../assets/gym_logo.png";
 
 function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
   useEffect(() => {
+    let ticking = false;
+
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 50);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -62,7 +69,7 @@ function LandingPage() {
       setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [testimonials.length]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
@@ -76,7 +83,7 @@ function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
           <div className="flex items-center space-x-3">
-            <img src={gymLogo} alt="FitLife" className="h-10 w-10" />
+            <CiDumbbell className="text-4xl text-orange-500" />
             <span className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
               FitLife
             </span>
@@ -346,7 +353,7 @@ function LandingPage() {
                   <span className="flex items-center gap-1">
                     <FaClock /> {program.duration}
                   </span>
-                  <span className="bg-gray-700 px-2 py-1 rounded">
+                  <span className="bg-gray-700 px-2 py-1 rounded text-gray-50">
                     {program.level}
                   </span>
                 </div>
@@ -367,7 +374,7 @@ function LandingPage() {
             <h2 className="text-4xl md:text-5xl font-bold mb-4">
               Success <span className="text-orange-500">Stories</span>
             </h2>
-            <p className="text-xl text-gray-400">
+            <p className="text-xl text-gray-300">
               Real people, real transformations
             </p>
           </div>
@@ -388,9 +395,9 @@ function LandingPage() {
                 </p>
 
                 <div className="text-center">
-                  <h4 className="text-xl font-bold">
+                  <h3 className="text-xl font-bold">
                     {testimonials[activeTestimonial].name}
-                  </h4>
+                  </h3>
                   <p className="text-orange-500">
                     {testimonials[activeTestimonial].role}
                   </p>
@@ -403,12 +410,18 @@ function LandingPage() {
                   <button
                     key={index}
                     onClick={() => setActiveTestimonial(index)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      index === activeTestimonial
-                        ? "w-8 bg-orange-500"
-                        : "bg-gray-600"
-                    }`}
-                  />
+                    aria-label={`Show testimonial ${index + 1}`}
+                    className="w-10 h-10 grid place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/80"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`rounded-full transition-all duration-300 ${
+                        index === activeTestimonial
+                          ? "w-8 h-2 bg-orange-500"
+                          : "w-2 h-2 bg-gray-500"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -456,7 +469,7 @@ function LandingPage() {
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
               <div className="flex items-center space-x-3 mb-4">
-                <img src={gymLogo} alt="FitLife" className="h-10 w-10" />
+                <CiDumbbell className="text-4xl text-orange-500" />
                 <span className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
                   FitLife
                 </span>
@@ -468,115 +481,142 @@ function LandingPage() {
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Programs</h4>
+              <h3 className="font-semibold mb-4">Programs</h3>
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => {
+                      const el = document.getElementById("programs");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
                     Weight Loss
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => {
+                      const el = document.getElementById("programs");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
                     Muscle Building
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => {
+                      const el = document.getElementById("programs");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
                     Strength Training
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => {
+                      const el = document.getElementById("programs");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
                     Yoga & Flexibility
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Resources</h4>
+              <h3 className="font-semibold mb-4">Resources</h3>
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Blog is coming soon.")}
                   >
                     Blog
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Nutrition guide is coming soon.")}
                   >
                     Nutrition Guide
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Exercise library is coming soon.")}
                   >
                     Exercise Library
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => {
+                      const el = document.getElementById("testimonials");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
                   >
                     Success Stories
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Company</h4>
+              <h3 className="font-semibold mb-4">Company</h3>
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("About page is coming soon.")}
                   >
                     About Us
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Careers page is coming soon.")}
                   >
                     Careers
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Contact page is coming soon.")}
                   >
                     Contact
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a
-                    href="#"
-                    className="hover:text-orange-500 transition-colors"
+                  <button
+                    type="button"
+                    className="hover:text-orange-500 transition-colors text-left"
+                    onClick={() => alert("Privacy policy is coming soon.")}
                   >
                     Privacy Policy
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
@@ -592,7 +632,7 @@ function LandingPage() {
       </footer>
 
       {/* Add custom CSS for animations */}
-      <style jsx>{`
+      <style>{`
         @keyframes float {
           0%,
           100% {
@@ -638,10 +678,8 @@ function LandingPage() {
         }
 
         .bg-grid-pattern {
-          background-image: linear-gradient(
-              rgba(255, 255, 255, 0.05) 1px,
-              transparent 1px
-            ),
+          background-image:
+            linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
             linear-gradient(
               90deg,
               rgba(255, 255, 255, 0.05) 1px,

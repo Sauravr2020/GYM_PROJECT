@@ -10,7 +10,6 @@ import {
 import { MdFitnessCenter } from "react-icons/md";
 import { BsLightningCharge } from "react-icons/bs";
 import { CiDumbbell } from "react-icons/ci";
-import gymLogo from "../../assets/gym_logo.png";
 import gymPhoto from "../../assets/me.jpg";
 
 function LoginPage() {
@@ -124,6 +123,9 @@ function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                   >
                     {showPassword ? (
@@ -148,12 +150,15 @@ function LoginPage() {
                     Remember me
                   </span>
                 </label>
-                <a
-                  href="#"
+                <button
+                  type="button"
                   className="text-sm text-orange-500 dark:text-orange-400 hover:text-orange-600 dark:hover:text-orange-500 font-medium"
+                  onClick={() =>
+                    alert("Forgot password flow is not implemented yet.")
+                  }
                 >
                   Forgot password?
-                </a>
+                </button>
               </div>
 
               {/* Error Message */}
@@ -280,7 +285,7 @@ function LoginPage() {
       </div>
 
       {/* Add custom CSS for animations */}
-      <style jsx>{`
+      <style>{`
         @keyframes float {
           0%,
           100% {
